@@ -31,9 +31,9 @@
 
 #include <sycl/sycl.hpp>
 #include <cute/util/compat.hpp>
-#include <sycl/ext/intel/experimental/grf_size_properties.hpp>
 
 #include <cute/tensor.hpp>
+#include <cute/arch/xe_util.hpp>
 #include <cute/quantization/quantize.hpp>
 
 #include "cutlass/kernel_hardware_info.h"
@@ -306,14 +306,13 @@ gemm_cute(sycl::queue &Queue,
                            local[1] * ceil_div(shape<0>(A), get<0>(mma.tile_mnk()))};
 
   namespace syclex = sycl::ext::oneapi::experimental;
-  namespace intelex = sycl::ext::intel::experimental;
 
   syclex::properties kernel_props {
     syclex::sub_group_size<intel::sg_size>,
 #if (SYCL_INTEL_TARGET == 35)
-    intelex::grf_size<512>
+    cute::xe_grf_request<512>()
 #else
-    intelex::grf_size<256>
+    cute::xe_grf_request<256>()
 #endif
   };
 

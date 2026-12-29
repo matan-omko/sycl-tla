@@ -47,7 +47,6 @@
 
 #include <sycl/sycl.hpp>
 #include <cute/util/compat.hpp>
-#include <sycl/ext/intel/experimental/grf_size_properties.hpp>
 
 #include <cute/tensor.hpp>
 #include <cute/arch/xe_util.hpp>
@@ -405,8 +404,7 @@ run_packed_b_gemm(int M, int N, int K, bool device_pack = false)
                            local[1] * (M / get<0>(mma.tile_mnk()))};
 
   namespace syclex  = sycl::ext::oneapi::experimental;
-  namespace intelex = sycl::ext::intel::experimental;
-  syclex::properties kernel_props{syclex::sub_group_size<16>, intelex::grf_size<512>};
+  syclex::properties kernel_props{syclex::sub_group_size<16>, cute::xe_grf_request<512>()};
 
   auto event = Q.parallel_for<PackedBGemmName<TA, TB, Int<AtomGroup>>>(
       sycl::nd_range<2>(global, local), kernel_props, [=](auto) {

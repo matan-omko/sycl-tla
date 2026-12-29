@@ -45,7 +45,6 @@
 #if INTEL_TARGET_XE35
 
 #include <sycl/sycl.hpp>
-#include <sycl/ext/intel/experimental/grf_size_properties.hpp>
 
 #include <algorithm>
 #include <cstdint>
@@ -55,6 +54,7 @@
 #include "cutlass/bfloat16.h"
 #include "cutlass/float8.h"
 #include "cutlass/util/sycl_event_manager.hpp"
+#include "cute/arch/xe_util.hpp"
 #include "cute/atom/copy_traits_xe_2d.hpp"
 #include "mha_fwd_arguments.hpp"
 #include "device/mha_fwd_dispatch.hpp"
@@ -430,7 +430,6 @@ public:
 
   void run() override {
     namespace syclex = sycl::ext::oneapi::experimental;
-    namespace intelex = sycl::ext::intel::experimental;
 
     Params<ElementQ> const p = p_;
     int const nwg = p.B * p.splits;
@@ -438,7 +437,7 @@ public:
 
     auto ev = queue_->submit([&](sycl::handler& h) {
       sycl::local_accessor<uint32_t, 1> slm(sycl::range<1>(kSlmTotalDwords), h);
-      auto props = syclex::properties{syclex::sub_group_size<16>, intelex::grf_size<512>};
+      auto props = syclex::properties{syclex::sub_group_size<16>, cute::xe_grf_request<512>()};
       // Deprecated parallel_for(range, props, kernel). A functor with get(properties_tag) replaces it but changes
       // how kernel arguments are passed, so switch only after a strict performance comparison.
 #pragma GCC diagnostic push

@@ -44,10 +44,10 @@
 #include <random>
 
 #include <cute/util/compat.hpp>
-#include <sycl/ext/intel/experimental/grf_size_properties.hpp>
 #include <sycl/sycl.hpp>
 
 #include <cute/tensor.hpp>
+#include <cute/arch/xe_util.hpp>
 
 #include "cutlass/kernel_hardware_info.h"
 #include "cutlass/platform/platform.h"
@@ -334,13 +334,12 @@ bool MoEGEMMLauncher(const ElementA *activations, const ElementB *weights,
                            local[2] * groups[2]};
 
   namespace syclex = sycl::ext::oneapi::experimental;
-  namespace intelex = sycl::ext::intel::experimental;
 
   syclex::properties kernel_props{syclex::sub_group_size<16>,
 #if ((SYCL_INTEL_TARGET == 35))
-                                  intelex::grf_size<512>
+                                  cute::xe_grf_request<512>()
 #else
-                                  intelex::grf_size<256>
+                                  cute::xe_grf_request<256>()
 #endif
   };
   sycl::queue Q = compat::get_default_queue();

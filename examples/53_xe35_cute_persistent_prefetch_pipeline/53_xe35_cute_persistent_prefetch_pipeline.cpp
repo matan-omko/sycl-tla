@@ -62,13 +62,13 @@
 
 // --- CuTe core ---
 #include "cute/tensor.hpp"
+#include "cute/arch/xe_util.hpp"
 #include "cute/atom/mma_atom.hpp"
 #include "cute/algorithm/gemm.hpp"
 #include "cute/tensor_zip.hpp"
 
 // --- SYCL runtime & GRF property ---
 #include <sycl/sycl.hpp>
-#include <sycl/ext/intel/experimental/grf_size_properties.hpp>
 
 // --- common helpers ---
 #include "../common/sycl_common.hpp"
@@ -718,11 +718,10 @@ struct Runner {
     }
 
     namespace syclex = sycl::ext::oneapi::experimental;
-    namespace intelex = sycl::ext::intel::experimental;
 
     syclex::properties kernel_props{
       syclex::sub_group_size<SubgroupSize>,
-      intelex::grf_size<512>
+      cute::xe_grf_request<512>()
     };
 
     auto Q = compat::get_default_queue();
